@@ -1,0 +1,14 @@
+# Abhängigkeiten & Build-Ausgaben
+node_modules/
+src-tauri/target/
+
+# Gebündelte Laufzeiten (werden im CI-Workflow automatisch geladen)
+src-tauri/runtimes/*
+!src-tauri/runtimes/.keep
+
+# Betriebssystem & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
