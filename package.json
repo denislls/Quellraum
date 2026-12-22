@@ -1,0 +1,14 @@
+{
+  "name": "quellraum-desktop",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Quellraum — Interaktive Lernplattform für Python, Java 17+ und C++20",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}
