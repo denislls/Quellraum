@@ -1,0 +1,67 @@
+name: Quellraum All-in-One Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: "--target aarch64-apple-darwin"
+            runtime_target: macos-arm64
+          - platform: macos-latest
+            args: "--target x86_64-apple-darwin"
+            runtime_target: macos-x64
+          - platform: windows-latest
+            args: ""
+            runtime_target: windows-x64
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Python 3 für Build-Skript einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rust Toolchain installieren
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Portable Laufzeiten einpacken (Python 3.12 + Java 21 + C++20)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/fetch_runtimes.py ${{ matrix.runtime_target }}
+
+      - name: NPM-Pakete installieren
+        run: npm install
+
+      - name: Quellraum All-in-One Installer bauen & veröffentlichen
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "Quellraum v__VERSION__ (All-in-One)"
+          releaseBody: "All-in-One Desktop-Installer für macOS (Apple Silicon & Intel) und Windows – inklusive integriertem Python 3.12, Java 21 (Temurin JDK) und C++20 (Zig c++). Kein weiteres Setup nötig."
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
